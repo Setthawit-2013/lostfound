@@ -83,6 +83,43 @@ const fmt=d=>new Date(d).toLocaleDateString('th-TH',{day:'numeric',month:'short'
 const rand=n=>{const a=new Uint8Array(n);crypto.getRandomValues(a);return[...a].map(x=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x%32]).join('')};
 const today=()=>new Date().toISOString().slice(0,10);
 const found=()=>FOUND,lost=()=>LOST;
+// ระบบจับคู่อัตโนมัติ (Weighted Matching) — ฟังก์ชันล้วน ไม่พึ่งฐานข้อมูล
+// คะแนน = Σ(น้ำหนัก × ความคล้าย 0–1) ÷ Σ(น้ำหนักของช่องที่มีข้อมูลทั้งสองฝั่ง) × 100
+const MATCH_W={cat:25,color:20,place:20,date:15,det:20};
+const COLOR_GROUPS=[['ดำ','เทา'],['ขาว','ครีม/เบจ','เทา'],['น้ำเงิน','ฟ้า'],['แดง','ชมพู','ส้ม'],['เหลือง','ส้ม','ทอง/เงิน'],['ม่วง','ชมพู'],['น้ำตาล','ครีม/เบจ','ส้ม']];
+const OTHER_CAT='อื่น ๆ';
+const nz=s=>String(s||'').toLowerCase().replace(/[\s\-_.,()\/]+/g,'');
+function dice(a,b){a=nz(a);b=nz(b);if(!a||!b)return null;if(a===b||a.includes(b)||b.includes(a))return 1;
+const bg=s=>{const r=[];for(let i=0;i<s.length-1;i++)r.push(s.slice(i,i+2));return r},x=bg(a),y=bg(b);if(!x.length||!y.length)return 0;
+const m=new Map();x.forEach(t=>m.set(t,(m.get(t)||0)+1));let h=0;y.forEach(t=>{if(m.get(t)>0){h++;m.set(t,m.get(t)-1)}});return 2*h/(x.length+y.length)}
+function simCat(a,b){if(!a||!b)return null;if(a===b)return a===OTHER_CAT?.6:1;return a===OTHER_CAT||b===OTHER_CAT?.3:0}
+function simColor(a,b){if(!a||!b)return null;if(a===b)return 1;if(a==='หลายสี'||b==='หลายสี')return .4;
+if(COLOR_GROUPS.some(g=>g.includes(a)&&g.includes(b)))return .5;const d=dice(a,b);return d>=.6?d:0}
+function simDate(lost,found){if(!lost||!found)return null;const d=Math.round((Date.parse(found)-Date.parse(lost))/864e5);if(isNaN(d))return null;
+return d<-1?0:d<0?.6:d<=1?1:d<=3?.8:d<=7?.5:d<=14?.25:.05}
+function bandOf(s){return s>=80?'m':s>=50?'c':'p'}
+function matchScore(L,F){
+  const both=!!(nz(L.desc)&&nz(F.desc));
+  const f=[['ประเภท',MATCH_W.cat,simCat(L.cat,F.cat)],['สี',MATCH_W.color,simColor(L.color,F.color)],['สถานที่',MATCH_W.place,dice(L.place,F.place)],['วันที่',MATCH_W.date,simDate(L.date,F.date)],
+  ['รายละเอียด',both?MATCH_W.det:MATCH_W.det/2,dice((L.name||'')+(L.desc||''),(F.name||'')+(F.desc||''))]];
+  const use=f.filter(x=>x[2]!==null),tw=use.reduce((s,x)=>s+x[1],0);
+  let sc=tw?use.reduce((s,x)=>s+x[1]*x[2],0)/tw*100:0;
+  const c=use.find(x=>x[0]==='ประเภท');if(c&&c[2]===0)sc=Math.min(sc,49); // ต่างประเภทไม่เกิน "อาจเกี่ยวข้อง"
+  const pl=use.find(x=>x[0]==='สถานที่'),dt=use.find(x=>x[0]==='รายละเอียด');
+  if(pl&&dt&&pl[2]<.2&&dt[2]<.2)sc=Math.min(sc,49); // ประเภท/สี/วันที่อย่างเดียวไม่พอ ต้องมีสถานที่หรือรายละเอียดช่วยยืนยัน
+  sc=Math.round(sc);
+  const reasons=use.filter(x=>x[2]>=.5).map(x=>x[0]+(x[2]>=.9?'ตรงกัน':'ใกล้เคียง'));
+  const skipped=f.filter(x=>x[2]===null).map(x=>x[0]);
+  return{score:sc,band:bandOf(sc),reasons,skipped};
+}
+function rankMatches(L,list,min=30,top=5){
+  return list.filter(F=>F.status==='waiting').map(F=>({item:F,...matchScore(L,F)})).filter(m=>m.score>=min).sort((a,b)=>b.score-a.score).slice(0,top);
+}
+
+const BAND={m:['ตรงกัน','var(--gbg)','var(--gink)'],c:['ใกล้เคียง','var(--abg)','var(--aink)'],p:['อาจเกี่ยวข้อง','var(--sky)','var(--muted)']};
+const mcard=m=>{const b=BAND[m.band];return `<a class="card" href="#/item/${m.item.id}" style="padding:12px"><span class="chip" style="background:${b[1]};color:${b[2]}">${b[0]} · ${m.score} คะแนน</span><h3>${esc(m.item.name)}</h3><p style="margin:0;font-size:.85rem;color:var(--muted)">สี${esc(m.item.color)} · ${esc(m.item.place)} · พบ ${fmt(m.item.date)}</p><small style="color:var(--muted)">เหตุผล: ${m.reasons.join(' · ')||'คล้ายกันบางส่วน'}${m.skipped.length?' (ไม่นับ: '+m.skipped.join(', ')+')':''}</small></a>`};
+const mlist=ms=>ms.length?`<div style="display:grid;gap:10px;margin-top:8px">${ms.map(mcard).join('')}</div><small style="display:block;margin-top:8px;color:var(--muted)">คะแนนใช้จัดอันดับเท่านั้น ไม่ใช่การยืนยันความเป็นเจ้าของ เจ้าหน้าที่จะตรวจสอบก่อนส่งคืนเสมอ</small>`:empty('ยังไม่พบสิ่งของที่คล้ายกับของคุณ ลองกลับมาตรวจสอบด้วยรหัสภายหลัง');
+
 const waiting=()=>found().filter(i=>i.status==='waiting').sort((a,b)=>b.date.localeCompare(a.date));
 const opts=(a,ph)=>`<option value="">${ph}</option>`+a.map(x=>`<option>${x}</option>`).join('');
 const fld=(l,n,inner,req)=>`<label class="f"><b>${l}${req?' <i>*</i>':''}</b>${inner}<small class="err" id="e-${n}"></small></label>`;
@@ -119,8 +156,8 @@ $('#e-ans').textContent=v('ans')==='7'?'':'คำตอบไม่ถูกต�
 const r={id:'LF-'+rand(6),secret:rand(8),name:v('name'),cat:v('cat'),color:v('color'),place:v('place'),date:v('date'),desc:v('desc'),img:f.img.value,status:'searching',createdAt:today()};
 const bt=f.querySelector('button.btn');bt.disabled=true;bt.textContent='กำลังส่ง...';
 try{await FB.setDoc(FB.doc(FB.db,'lost_reports',r.id+'-'+r.secret),{name:r.name,category:r.cat,color:r.color,place:r.place,date:r.date,description:r.desc,img:r.img,status:'searching',createdAt:r.createdAt})}catch(x){bt.disabled=false;bt.textContent='ส่งแจ้งของหาย';$('#e-ans').textContent='ส่งไม่สำเร็จ กรุณาลองใหม่ ('+(x.code||'error')+')';return false}
-const same=waiting().filter(i=>i.cat===r.cat);
-$('main').innerHTML=`<div class="narrow"><div class="done"><div style="font-size:2.4rem">✓</div><h1>แจ้งของหายเรียบร้อย</h1><p>รหัสรายการ</p><div class="code">${r.id}</div><p>รหัสลับ</p><div class="code">${r.secret}</div><p style="color:var(--red)">จดหรือคัดลอกไว้ใช้ติดตามสถานะ รหัสลับจะไม่แสดงอีก</p><button class="btn green" onclick="navigator.clipboard&&navigator.clipboard.writeText('รหัสรายการ: ${r.id}\\nรหัสลับ: ${r.secret}').then(()=>this.textContent='คัดลอกแล้ว')">คัดลอกรหัส</button></div><h2>สิ่งของหมวดเดียวกันที่ประชาสัมพันธ์มี</h2><small style="color:var(--muted)">ระบบจับคู่อัตโนมัติพร้อมคะแนนจะเปิดใช้ในขั้นต่อไป</small>${same.length?`<div class="grid">${same.map(card).join('')}</div>`:empty('ยังไม่พบสิ่งของในหมวดนี้ ลองกลับมาตรวจสอบด้วยรหัสของคุณภายหลัง')}<a class="btn wide" href="#/track">ไปหน้าติดตามสถานะ</a></div>`;window.scrollTo(0,0);return false}
+const same=rankMatches(r,found());
+$('main').innerHTML=`<div class="narrow"><div class="done"><div style="font-size:2.4rem">✓</div><h1>แจ้งของหายเรียบร้อย</h1><p>รหัสรายการ</p><div class="code">${r.id}</div><p>รหัสลับ</p><div class="code">${r.secret}</div><p style="color:var(--red)">จดหรือคัดลอกไว้ใช้ติดตามสถานะ รหัสลับจะไม่แสดงอีก</p><button class="btn green" onclick="navigator.clipboard&&navigator.clipboard.writeText('รหัสรายการ: ${r.id}\\nรหัสลับ: ${r.secret}').then(()=>this.textContent='คัดลอกแล้ว')">คัดลอกรหัส</button></div><h2>รายการที่อาจตรงกับของคุณ</h2>${mlist(same)}<a class="btn wide" href="#/track">ไปหน้าติดตามสถานะ</a></div>`;window.scrollTo(0,0);return false}
 
 function track(){return `<div class="narrow"><h1>ติดตามสถานะ</h1><form onsubmit="return doTrack(event)" class="narrow" style="margin:0"><label class="f"><b>รหัสรายการ</b><input class="in" name="id" placeholder="LF-XXXXXX" required style="text-transform:uppercase"></label><label class="f"><b>รหัสลับ</b><input class="in" name="sec" required style="text-transform:uppercase"></label><small class="err" id="e-trk"></small><button class="btn wide">ตรวจสอบสถานะ</button></form><div id="trk"></div></div>`}
 async function doTrack(e){e.preventDefault();const f=e.target;$('#trk').innerHTML='';
@@ -128,9 +165,15 @@ if(tries>=5){$('#e-trk').textContent='ลองผิดหลายครั้
 const sid=f.id.value.trim().toUpperCase().replace(/[^A-Z0-9-]/g,''),key=sid+'-'+f.sec.value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');let r=null;
 try{const s=await FB.getDoc(FB.doc(FB.db,'lost_reports',key));if(s.exists())r={...s.data(),id:sid}}catch{$('#e-trk').textContent='เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง';return false}
 if(!r){tries++;$('#e-trk').textContent='รหัสรายการหรือรหัสลับไม่ถูกต้อง';return false}
-$('#e-trk').textContent='';$('#trk').innerHTML=`<div class="box" style="margin-top:14px"><h2>${esc(r.name)}</h2><p style="color:var(--muted);margin:0 0 8px">แจ้งเมื่อ ${fmt(r.createdAt)} · ${esc(r.place)}</p>${stepper(r.status)}</div>`;return false}
+$('#e-trk').textContent='';$('#trk').innerHTML=`<div class="box" style="margin-top:14px"><h2>${esc(r.name)}</h2><p style="color:var(--muted);margin:0 0 8px">แจ้งเมื่อ ${fmt(r.createdAt)} · ${esc(r.place)}</p>${stepper(r.status)}</div><h2 style="margin-top:16px">รายการที่อาจตรงกับของคุณ</h2>${mlist(rankMatches({...r,cat:r.category,desc:r.description},found()))}`;return false}
 
-function login(){return `<form class="narrow" onsubmit="return doLogin(event)"><h1>เข้าสู่ระบบเจ้าหน้าที่</h1><label class="f"><b>อีเมล</b><input class="in" type="email" name="em" required></label><label class="f"><b>รหัสผ่าน</b><input class="in" type="password" name="pw" required></label><label><input type="checkbox" onchange="this.form.pw.type=this.checked?'text':'password'"> แสดงรหัสผ่าน</label><small class="err" id="e-lg"></small><button class="btn wide">เข้าสู่ระบบ</button></form>`}
+function login(){return `<div class="narrow"><h1>เข้าสู่ระบบเจ้าหน้าที่</h1><button class="btn wide" onclick="doGoogle()">เข้าสู่ระบบด้วย Google</button><small class="err" id="e-lg" style="margin-top:8px"></small><p style="color:var(--muted);font-size:.9rem;margin:8px 0 0">ใช้อีเมล Google ของโรงเรียนที่ผู้ดูแลระบบเพิ่มสิทธิ์ไว้แล้ว</p><details style="margin-top:14px"><summary style="cursor:pointer;color:var(--muted)">ใช้อีเมลและรหัสผ่านแทน (สำรอง)</summary><form onsubmit="return doLogin(event)" class="narrow" style="margin-top:10px"><label class="f"><b>อีเมล</b><input class="in" type="email" name="em" required></label><label class="f"><b>รหัสผ่าน</b><input class="in" type="password" name="pw" required></label><button class="btn wide">เข้าสู่ระบบ</button></form></details></div>`}
+async function isAdmin(u){try{const e=(u.email||'').toLowerCase();if(u.emailVerified&&e&&(await FB.getDoc(FB.doc(FB.db,'admins',e))).exists())return true;return(await FB.getDoc(FB.doc(FB.db,'admins',u.uid))).exists()}catch{return false}}
+async function doGoogle(){const er=$('#e-lg');er.textContent='กำลังเปิดหน้าต่าง Google...';
+try{const p=new FB.Google();p.setCustomParameters({prompt:'select_account'});const c=await FB.signInPopup(FB.auth,p);
+if(!(await isAdmin(c.user))){const m=c.user.email;await FB.signOut(FB.auth);er.textContent='อีเมล '+m+' ยังไม่ได้รับสิทธิ์เจ้าหน้าที่ กรุณาแจ้งผู้ดูแลระบบให้เพิ่มอีเมลนี้';return}
+staffOn=true;await loadStaff();location.hash='#/staff';go()}
+catch(x){er.textContent=x.code==='auth/popup-closed-by-user'?'ปิดหน้าต่างก่อนเข้าสู่ระบบเสร็จ':x.code==='auth/popup-blocked'?'เบราว์เซอร์บล็อกหน้าต่าง Google กรุณาอนุญาตป๊อปอัปของเว็บนี้แล้วลองใหม่':'เข้าสู่ระบบไม่สำเร็จ ('+(x.code||'error')+')'}}
 async function doLogin(e){e.preventDefault();const f=e.target,er=$('#e-lg');er.textContent='กำลังเข้าสู่ระบบ...';
 try{const c=await FB.signIn(FB.auth,f.em.value.trim(),f.pw.value);const a=await FB.getDoc(FB.doc(FB.db,'admins',c.user.uid));
 if(!a.exists()){await FB.signOut(FB.auth);er.textContent='บัญชีนี้ไม่มีสิทธิ์เจ้าหน้าที่';return false}
@@ -150,7 +193,8 @@ ${f.length?f.map(i=>`<div class="li"><div><b>${esc(i.name)}</b><p>${esc(i.cat)} 
 async function addFound(e){e.preventDefault();const f=e.target,v=n=>n==='color'?getColor(f):f[n].value.trim();if(!v('name')||!v('cat')||!v('color')||!v('place')||!v('date')){$('#e-add').textContent='กรุณากรอกช่องที่มี * ให้ครบ';return false}
 try{await FB.addDoc(FB.collection(FB.db,'found_items'),{name:v('name'),category:v('cat'),color:v('color'),place:v('place'),date:v('date'),description:v('desc'),img:f.img.value,status:'waiting',createdAt:today()});await loadFound();S.add=false;go()}catch(x){$('#e-add').textContent='บันทึกไม่สำเร็จ ('+(x.code||'error')+')'}return false}
 async function doReturn(e){e.preventDefault();const f=e.target,it=S.ret;try{await FB.addDoc(FB.collection(FB.db,'return_records'),{foundId:it.id,itemName:it.name,receiver:f.rc.value.trim(),verification:f.ver.value.trim(),date:today(),by:FB.auth.currentUser.uid});await FB.updateDoc(FB.doc(FB.db,'found_items',it.id),{status:'returned'});await loadFound();S.ret=null;go()}catch(x){alert('บันทึกไม่สำเร็จ ('+(x.code||'error')+')')}return false}
-function lostMgr(){const l=lost();return l.length?l.map(r=>`<div class="li" style="display:block"><b>${esc(r.name)}</b> <small style="color:var(--muted)">${r.id}</small><p>${esc(r.cat)} · สี${esc(r.color)} · ${esc(r.place)} · ${fmt(r.date)}</p><select class="in" style="margin-top:8px" aria-label="สถานะ" onchange="setSt('${r.docId}',this.value)">${ST.map(s=>`<option value="${s[0]}" ${r.status===s[0]?'selected':''}>${s[1]}</option>`).join('')}</select></div>`).join(''):empty('ยังไม่มีรายการแจ้งของหาย')}
+function lostMgr(){const l=lost();return l.length?l.map(r=>{const ms=rankMatches(r,found()),open=S.m===r.docId;return `<div class="li" style="display:block"><b>${esc(r.name)}</b> <small style="color:var(--muted)">${r.id}</small><p>${esc(r.cat)} · สี${esc(r.color)} · ${esc(r.place)} · ${fmt(r.date)}</p>${r.img?`<img src="${r.img}" alt="" style="width:72px;height:72px;object-fit:cover;border-radius:10px;margin-top:6px">`:''}<select class="in" style="margin-top:8px" aria-label="สถานะ" onchange="setSt('${r.docId}',this.value)">${ST.map(s=>`<option value="${s[0]}" ${r.status===s[0]?'selected':''}>${s[1]}</option>`).join('')}</select><button class="btn out sm" style="margin-top:8px" onclick="S.m=${open?'null':`'${r.docId}'`};go()">🔍 ผลจับคู่ (${ms.length}${ms[0]?' · สูงสุด '+ms[0].score:''})</button>${open?(ms.length?ms.map(m=>`<div style="margin-top:8px">${mcard(m)}<button class="btn green sm" style="margin-top:6px" onclick="saveMatch('${r.docId}','${m.item.id}',${m.score})">บันทึกว่าอาจตรงกัน</button></div>`).join(''):'<p>ยังไม่พบรายการที่คล้ายกัน</p>'):''}</div>`}).join(''):empty('ยังไม่มีรายการแจ้งของหาย')}
+async function saveMatch(docId,foundId,score){try{await FB.addDoc(FB.collection(FB.db,'match_results'),{lostRef:docId.split('-').slice(0,2).join('-'),foundId,score,date:today(),by:FB.auth.currentUser.uid});const r=LOST.find(x=>x.docId===docId);if(r&&r.status==='searching')await setSt(docId,'possible');alert('บันทึกผลจับคู่แล้ว');go()}catch(x){alert('บันทึกไม่สำเร็จ ('+(x.code||'error')+')')}}
 async function setSt(id,s){try{await FB.updateDoc(FB.doc(FB.db,'lost_reports',id),{status:s});LOST=LOST.map(r=>r.docId===id?{...r,status:s}:r)}catch{alert('บันทึกสถานะไม่สำเร็จ')}}
 
 function go(){try{const[p,q]=(location.hash.slice(1)||'/').split('?');R={p,q:new URLSearchParams(q||'')};let h;
@@ -160,16 +204,16 @@ $('#app').innerHTML=shell(h);if(p==='/items')list()}
 catch(err){$('#app').innerHTML=shell(`<div class="box" role="alert" style="text-align:center"><p><b>โหลดข้อมูลไม่สำเร็จ</b></p><button class="btn" onclick="go()">ลองใหม่</button></div>`)}}
 window.addEventListener('hashchange',()=>{window.scrollTo(0,0);go()});
 window.boot=async()=>{$('#app').innerHTML=shell('<div class="box" style="text-align:center">กำลังโหลดข้อมูล...</div>');
-try{await new Promise(res=>{let first=true;FB.onAuth(FB.auth,async u=>{let ok=false;if(u){try{ok=(await FB.getDoc(FB.doc(FB.db,'admins',u.uid))).exists();if(ok)await loadStaff()}catch{}}staffOn=ok;if(first){first=false;res()}})});await loadFound();go()}
+try{await new Promise(res=>{let first=true;FB.onAuth(FB.auth,async u=>{let ok=false;if(u){try{ok=await isAdmin(u);if(ok)await loadStaff()}catch{}}staffOn=ok;if(first){first=false;res()}})});await loadFound();go()}
 catch(x){$('#app').innerHTML=shell(`<div class="box" role="alert" style="text-align:center"><p><b>เชื่อมต่อฐานข้อมูลไม่สำเร็จ</b></p><p>${esc(x.code||x.message||'')}</p><button class="btn" onclick="boot()">ลองใหม่</button></div>`)}};
 setTimeout(()=>{if(!window.FB)$('#app').innerHTML=shell('<div class="box" role="alert" style="text-align:center">โหลดระบบไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตแล้วรีเฟรชหน้า</div>')},10000);
 </script>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import{getAuth,signInWithEmailAndPassword as signIn,signOut,onAuthStateChanged as onAuth}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import{getAuth,signInWithEmailAndPassword as signIn,signOut,onAuthStateChanged as onAuth,GoogleAuthProvider,signInWithPopup}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import{getFirestore,doc,getDoc,getDocs,setDoc,addDoc,updateDoc,collection}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyBt84pODtJ2myVRPFeCk6xn6kEQlRN6Wys",authDomain:"smart-lost-found-d9344.firebaseapp.com",projectId:"smart-lost-found-d9344",storageBucket:"smart-lost-found-d9344.firebasestorage.app",messagingSenderId:"246058002375",appId:"1:246058002375:web:66b3e42360b1b5b97f5be2"});
-window.FB={auth:getAuth(app),db:getFirestore(app),signIn,signOut,onAuth,doc,getDoc,getDocs,setDoc,addDoc,updateDoc,collection};
+window.FB={auth:getAuth(app),db:getFirestore(app),signIn,signOut,onAuth,signInPopup:signInWithPopup,Google:GoogleAuthProvider,doc,getDoc,getDocs,setDoc,addDoc,updateDoc,collection};
 window.boot();
 </script>
 </body>
