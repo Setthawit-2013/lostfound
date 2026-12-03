@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Smart Lost &amp; Found</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F5FAFE;--card:#fff;--ink:#1e293b;--muted:#64748b;--navy:#1E3A8A;--sky:#E0F2FE;--line:#bae6fd;--green:#16A34A;--gbg:#dcfce7;--gink:#166534;--abg:#fef3c7;--aink:#78350f;--red:#dc2626;--rbg:#fef2f2;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1220;--card:#131c2e;--ink:#e5edf8;--muted:#9fb0c8;--navy:#2f55c4;--sky:#16263f;--line:#27406b;--gbg:#12331f;--gink:#86efac;--abg:#3a2f10;--aink:#fde68a;--red:#f87171;--rbg:#3b1717;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b1220;--card:#131c2e;--ink:#e5edf8;--muted:#9fb0c8;--navy:#2f55c4;--sky:#16263f;--line:#27406b;--gbg:#12331f;--gink:#86efac;--abg:#3a2f10;--aink:#fde68a;--red:#f87171;--rbg:#3b1717;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans Thai",system-ui,sans-serif;padding-bottom:72px}
+a{color:inherit}h1{font-size:1.35rem;margin:.2rem 0 .8rem}h2{font-size:1.1rem;margin:0}h3{margin:.3rem 0 0;font-size:1rem}
+.wrap{max-width:960px;margin:0 auto;padding:16px}
+.mock{background:var(--abg);color:var(--aink);text-align:center;font-size:.85rem;padding:4px 8px}
+header{background:var(--navy);color:#fff}header .wrap{display:flex;align-items:center;justify-content:space-between;padding:12px 16px}
+.logo{font-weight:700;font-size:1.1rem;text-decoration:none}.staffbtn{border:1px solid #fff9;border-radius:8px;padding:2px 12px;font-size:.85rem;text-decoration:none}
+nav.top{display:none;gap:24px}nav.top a{text-decoration:none;opacity:.9}nav.top a.on{font-weight:700;text-decoration:underline;text-underline-offset:8px;opacity:1}
+nav.bottom{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav.bottom a{min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.75rem;text-decoration:none;color:var(--muted)}nav.bottom a.on{color:var(--navy);font-weight:700}nav.bottom span{font-size:1.3rem}
+@media(min-width:768px){nav.top{display:flex}nav.bottom{display:none}body{padding-bottom:0}.grid{grid-template-columns:repeat(4,1fr)!important}.panel{grid-template-columns:repeat(4,1fr)!important}}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:12px;border:2px solid var(--navy);background:var(--navy);color:#fff;font:inherit;font-weight:600;text-decoration:none;cursor:pointer}
+.btn.out{background:var(--card);color:var(--navy)}.btn.ghost{background:transparent;border-color:#fff}.btn.sky{background:var(--sky);color:var(--navy);border-color:var(--sky)}.btn.light{background:#fff;color:#1E3A8A;border-color:#fff}.btn.green{background:var(--green);border-color:var(--green)}.btn.sm{min-height:40px;padding:0 12px;font-size:.85rem}.btn.wide{width:100%}
+.in{width:100%;min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:8px 12px;font:inherit}
+textarea.in{min-height:96px}
+.row{display:flex;gap:8px}.two{display:grid;gap:8px;margin-top:12px}@media(min-width:600px){.two{grid-template-columns:1fr 1fr}}
+.hero{background:var(--navy);color:#fff;border-radius:24px;padding:20px;margin-bottom:16px}.hero h1{font-size:1.5rem}.hero p{margin:0 0 12px;opacity:.9}
+.ok{background:var(--gbg);color:var(--gink);padding:12px;border-radius:12px;margin-bottom:16px}
+.rowh{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px}.rowh a{font-size:.9rem;font-weight:600}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{position:relative;display:block;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;text-decoration:none}
+.card::before{content:"";position:absolute;top:8px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--bg);border:1px solid var(--line)}
+.ph{aspect-ratio:4/3;background:var(--sky);display:flex;align-items:center;justify-content:center;font-size:2.4rem}.cb{padding:12px}.cb p{margin:0;font-size:.85rem;color:var(--muted)}.cb small{color:var(--muted);font-size:.75rem}
+.chip{background:var(--sky);color:var(--navy);border-radius:99px;padding:1px 8px;font-size:.75rem}
+.panel{display:grid;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}.hide{display:none}
+.narrow{max-width:560px;margin:0 auto}.narrow>*+*{margin-top:14px}
+.f{display:block}.f b{display:block;font-size:.9rem;margin-bottom:4px}.f i{color:var(--red);font-style:normal}.err{display:block;color:var(--red)}
+.empty{background:var(--card);border:2px dashed var(--line);border-radius:16px;padding:32px 16px;text-align:center}.empty p{margin:0 0 12px;font-weight:600}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.code{font-size:1.6rem;font-weight:700;letter-spacing:.08em}.done{background:var(--gbg);color:var(--gink);border-radius:16px;padding:20px;text-align:center}
+.step{display:flex;align-items:center;gap:12px;margin:10px 0;color:var(--muted)}.step b{width:32px;height:32px;border-radius:50%;background:var(--line);display:flex;align-items:center;justify-content:center;font-size:.85rem;color:var(--ink)}
+.step.d{color:var(--gink)}.step.d b{background:var(--green);color:#fff}.step.c{color:var(--navy);font-weight:700}.step.c b{background:var(--navy);color:#fff}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(min-width:768px){.stats{grid-template-columns:repeat(5,1fr)}}.stats div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}.stats small{color:var(--muted)}.stats b{display:block;font-size:1.8rem;color:var(--navy)}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--sky);padding:4px;border-radius:12px;margin-bottom:14px}.tabs button{min-height:44px;border:0;border-radius:8px;background:transparent;color:var(--navy);font:inherit;font-weight:600;cursor:pointer}.tabs .on{background:var(--navy);color:#fff}
+.li{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:8px}.li p{margin:0;font-size:.85rem;color:var(--muted)}.li>div{min-width:0}
+.tag{background:var(--gbg);color:var(--gink);border-radius:99px;padding:2px 12px;font-size:.85rem;white-space:nowrap}
+.warn{background:var(--abg);color:var(--aink);padding:12px;border-radius:12px;font-size:.9rem}
+:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const CATS=['กระเป๋า','อุปกรณ์อิเล็กทรอนิกส์','เครื่องเขียน','เสื้อผ้า','ขวดน้ำ/กล่องข้าว','กุญแจ/บัตร','อื่น ๆ'];
+const COLS=['ดำ','ขาว','แดง','น้ำเงิน','ฟ้า','เขียว','เหลือง','ส้ม','ม่วง','ชมพู','เทา','น้ำตาล','ครีม/เบจ','ทอง/เงิน','หลายสี'];
+const OTH='อื่น ๆ (ระบุเอง)';
+const allCols=()=>[...new Set([...COLS,...found().map(i=>i.color)])];
+const getColor=f=>f.color.value===OTH?f.colorX.value.trim():f.color.value.trim();
+const colorFld=n=>fld('สี',n,`<select class="in" name="color" onchange="this.form.colorX.style.display=this.value==='${OTH}'?'block':'none'">${opts(COLS.concat(OTH),'เลือกสี')}</select><input class="in" name="colorX" placeholder="พิมพ์สีที่ต้องการ เช่น ม่วงอ่อน" style="display:none;margin-top:8px">`,1);
+const ph=(i,fs)=>i.img?`<div class="ph"><img src="${i.img}" alt="${esc(i.name)}" style="width:100%;height:100%;object-fit:cover"></div>`:`<div class="ph" ${fs?`style="font-size:${fs}"`:''} aria-hidden="true">📦</div>`;
+const imgFld=()=>`<div class="f"><b>รูปภาพ (ไม่บังคับ)</b><div style="margin-top:4px"><label class="btn out">🖼️ เลือกรูปจากแกลเลอรี่<input type="file" accept="image/*" hidden onchange="pickImg(this)"></label></div><input type="hidden" name="img"><div class="pv"></div></div>`;
+function pickImg(inp){const fl=inp.files[0];if(!fl)return;const form=inp.form,pv=form.querySelector('.pv');
+if(!fl.type.startsWith('image/')){pv.textContent='รองรับเฉพาะไฟล์รูปภาพ';return}
+const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,640/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);form.img.value=c.toDataURL('image/jpeg',.7);pv.innerHTML=`<img src="${form.img.value}" alt="ตัวอย่างรูป" style="width:96px;height:96px;object-fit:cover;border-radius:12px;margin-top:8px"> <button type="button" class="btn out sm" onclick="this.form.img.value='';this.parentNode.innerHTML=''">ลบรูป</button>`};im.onerror=()=>{pv.textContent='เปิดไฟล์รูปนี้ไม่ได้ ลองไฟล์อื่น'};im.src=rd.result};rd.readAsDataURL(fl);inp.value=''}
+function setImg(form,url){form.img.value=url;form.querySelector('.pv').innerHTML=`<img src="${url}" alt="ตัวอย่างรูป" style="width:96px;height:96px;object-fit:cover;border-radius:12px;margin-top:8px"> <button type="button" class="btn out sm" onclick="this.form.img.value='';this.parentNode.innerHTML=''">ลบรูป</button>`}
+async function openCam(btn){const form=btn.form,pv=form.querySelector('.pv');
+if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){form.querySelector('.capin').click();return}
+let st;try{st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false})}catch{pv.textContent='เปิดกล้องในหน้านี้ไม่ได้ ลองกด "เลือกจากเครื่อง" แล้วเลือก "ถ่ายภาพ" หรือเปิดลิงก์นี้ใน Chrome/Safari';return}
+const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:99;background:#000;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)';
+o.innerHTML='<video autoplay playsinline muted style="flex:1;min-height:0;width:100%;object-fit:contain"></video><div style="display:flex;gap:12px;padding:16px;justify-content:center"><button type="button" class="btn light" id="cx">ปิด</button><button type="button" class="btn green" id="cs">📸 ถ่าย</button></div>';
+document.body.appendChild(o);const v=o.querySelector('video');v.srcObject=st;
+const close=()=>{st.getTracks().forEach(t=>t.stop());o.remove()};
+o.querySelector('#cx').onclick=close;
+o.querySelector('#cs').onclick=()=>{if(!v.videoWidth)return;const k=Math.min(1,640/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement('canvas');c.width=v.videoWidth*k;c.height=v.videoHeight*k;c.getContext('2d').drawImage(v,0,0,c.width,c.height);setImg(form,c.toDataURL('image/jpeg',.7));close()}}
+const ST=[['searching','กำลังค้นหา'],['possible','พบรายการที่อาจตรงกัน'],['verifying','รอตรวจสอบเจ้าของ'],['ready','สามารถติดต่อรับคืนได้'],['returned','ส่งคืนแล้ว']];
+let FOUND=[],LOST=[],staffOn=false;
+let tries=0,R={},F={},S={tab:'stats',add:false,ret:null};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=d=>new Date(d).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'});
+const rand=n=>{const a=new Uint8Array(n);crypto.getRandomValues(a);return[...a].map(x=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x%32]).join('')};
+const today=()=>new Date().toISOString().slice(0,10);
+const found=()=>FOUND,lost=()=>LOST;
+// ระบบจับคู่อัตโนมัติ (Weighted Matching) — ฟังก์ชันล้วน ไม่พึ่งฐานข้อมูล
+// คะแนน = Σ(น้ำหนัก × ความคล้าย 0–1) ÷ Σ(น้ำหนักของช่องที่มีข้อมูลทั้งสองฝั่ง) × 100
+const MATCH_W={cat:25,color:20,place:20,date:15,det:20};
+const COLOR_GROUPS=[['ดำ','เทา'],['ขาว','ครีม/เบจ','เทา'],['น้ำเงิน','ฟ้า'],['แดง','ชมพู','ส้ม'],['เหลือง','ส้ม','ทอง/เงิน'],['ม่วง','ชมพู'],['น้ำตาล','ครีม/เบจ','ส้ม']];
+const OTHER_CAT='อื่น ๆ';
+const nz=s=>String(s||'').toLowerCase().replace(/[\s\-_.,()\/]+/g,'');
+function dice(a,b){a=nz(a);b=nz(b);if(!a||!b)return null;if(a===b||a.includes(b)||b.includes(a))return 1;
+const bg=s=>{const r=[];for(let i=0;i<s.length-1;i++)r.push(s.slice(i,i+2));return r},x=bg(a),y=bg(b);if(!x.length||!y.length)return 0;
+const m=new Map();x.forEach(t=>m.set(t,(m.get(t)||0)+1));let h=0;y.forEach(t=>{if(m.get(t)>0){h++;m.set(t,m.get(t)-1)}});return 2*h/(x.length+y.length)}
+function simCat(a,b){if(!a||!b)return null;if(a===b)return a===OTHER_CAT?.6:1;return a===OTHER_CAT||b===OTHER_CAT?.3:0}
+function simColor(a,b){if(!a||!b)return null;if(a===b)return 1;if(a==='หลายสี'||b==='หลายสี')return .4;
+if(COLOR_GROUPS.some(g=>g.includes(a)&&g.includes(b)))return .5;const d=dice(a,b);return d>=.6?d:0}
+function simDate(lost,found){if(!lost||!found)return null;const d=Math.round((Date.parse(found)-Date.parse(lost))/864e5);if(isNaN(d))return null;
+return d<-1?0:d<0?.6:d<=1?1:d<=3?.8:d<=7?.5:d<=14?.25:.05}
+function bandOf(s){return s>=80?'m':s>=50?'c':'p'}
+function matchScore(L,F){
+  const both=!!(nz(L.desc)&&nz(F.desc));
+  const f=[['ประเภท',MATCH_W.cat,simCat(L.cat,F.cat)],['สี',MATCH_W.color,simColor(L.color,F.color)],['สถานที่',MATCH_W.place,dice(L.place,F.place)],['วันที่',MATCH_W.date,simDate(L.date,F.date)],
+  ['รายละเอียด',both?MATCH_W.det:MATCH_W.det/2,dice((L.name||'')+(L.desc||''),(F.name||'')+(F.desc||''))]];
+  const use=f.filter(x=>x[2]!==null),tw=use.reduce((s,x)=>s+x[1],0);
+  let sc=tw?use.reduce((s,x)=>s+x[1]*x[2],0)/tw*100:0;
+  const c=use.find(x=>x[0]==='ประเภท');if(c&&c[2]===0)sc=Math.min(sc,49); // ต่างประเภทไม่เกิน "อาจเกี่ยวข้อง"
+  const pl=use.find(x=>x[0]==='สถานที่'),dt=use.find(x=>x[0]==='รายละเอียด');
+  if(pl&&dt&&pl[2]<.2&&dt[2]<.2)sc=Math.min(sc,49); // ประเภท/สี/วันที่อย่างเดียวไม่พอ ต้องมีสถานที่หรือรายละเอียดช่วยยืนยัน
+  sc=Math.round(sc);
+  const reasons=use.filter(x=>x[2]>=.5).map(x=>x[0]+(x[2]>=.9?'ตรงกัน':'ใกล้เคียง'));
+  const skipped=f.filter(x=>x[2]===null).map(x=>x[0]);
+  return{score:sc,band:bandOf(sc),reasons,skipped};
+}
+function rankMatches(L,list,min=30,top=5){
+  return list.filter(F=>F.status==='waiting').map(F=>({item:F,...matchScore(L,F)})).filter(m=>m.score>=min).sort((a,b)=>b.score-a.score).slice(0,top);
+}
+
+const BAND={m:['ตรงกัน','var(--gbg)','var(--gink)'],c:['ใกล้เคียง','var(--abg)','var(--aink)'],p:['อาจเกี่ยวข้อง','var(--sky)','var(--muted)']};
+const mcard=m=>{const b=BAND[m.band];return `<a class="card" href="#/item/${m.item.id}" style="padding:12px"><span class="chip" style="background:${b[1]};color:${b[2]}">${b[0]} · ${m.score} คะแนน</span><h3>${esc(m.item.name)}</h3><p style="margin:0;font-size:.85rem;color:var(--muted)">สี${esc(m.item.color)} · ${esc(m.item.place)} · พบ ${fmt(m.item.date)}</p><small style="color:var(--muted)">เหตุผล: ${m.reasons.join(' · ')||'คล้ายกันบางส่วน'}${m.skipped.length?' (ไม่นับ: '+m.skipped.join(', ')+')':''}</small></a>`};
+const mlist=ms=>ms.length?`<div style="display:grid;gap:10px;margin-top:8px">${ms.map(mcard).join('')}</div><small style="display:block;margin-top:8px;color:var(--muted)">คะแนนใช้จัดอันดับเท่านั้น ไม่ใช่การยืนยันความเป็นเจ้าของ เจ้าหน้าที่จะตรวจสอบก่อนส่งคืนเสมอ</small>`:empty('ยังไม่พบสิ่งของที่คล้ายกับของคุณ ลองกลับมาตรวจสอบด้วยรหัสภายหลัง');
+
+const waiting=()=>found().filter(i=>i.status==='waiting').sort((a,b)=>b.date.localeCompare(a.date));
+const opts=(a,ph)=>`<option value="">${ph}</option>`+a.map(x=>`<option>${x}</option>`).join('');
+const fld=(l,n,inner,req)=>`<label class="f"><b>${l}${req?' <i>*</i>':''}</b>${inner}<small class="err" id="e-${n}"></small></label>`;
+const empty=(t,to,a)=>`<div class="empty"><p>${t}</p>${to?`<a class="btn" href="${to}">${a}</a>`:''}</div>`;
+const card=i=>`<a class="card" href="#/item/${i.id}">${ph(i)}<div class="cb"><span class="chip">${esc(i.cat)}</span><h3>${esc(i.name)}</h3><p>สี${esc(i.color)} · ${esc(i.place)}</p><small>พบเมื่อ ${fmt(i.date)}</small></div></a>`;
+const stepper=s=>{const c=ST.findIndex(x=>x[0]===s);return ST.map((x,i)=>{const d=i<c||s==='returned';return `<div class="step ${d?'d':i===c?'c':''}"><b>${d?'✓':i+1}</b>${x[1]}</div>`}).join('')};
+const TABS=[['#/','หน้าแรก','🏠'],['#/items','ของที่พบ','📦'],['#/report','แจ้งของหาย','✍️'],['#/track','ติดตาม','🔎']];
+function shell(c){const h=location.hash.split('?')[0]||'#/';const on=t=>h===t||(t==='#/items'&&h.startsWith('#/item'))?'on':'';
+return `<header><div class="wrap"><a href="#/" class="logo">Smart Lost &amp; Found</a><nav class="top">${TABS.map(t=>`<a href="${t[0]}" class="${on(t[0])}">${t[1]}</a>`).join('')}</nav><a href="#/staff" class="staffbtn">เจ้าหน้าที่</a></div></header><main class="wrap">${c}</main><nav class="bottom">${TABS.map(t=>`<a href="${t[0]}" class="${on(t[0])}"><span aria-hidden="true">${t[2]}</span>${t[1]}</a>`).join('')}</nav>`}
+
+function home(){const w=waiting();return `<section class="hero"><h1>ของหายที่ฝ่ายประชาสัมพันธ์ ตรวจสอบได้จากมือถือ</h1><p>ไม่ต้องสมัครสมาชิก ไม่ต้องเดินไปถามก่อน</p><form class="row" onsubmit="location.hash='#/items?q='+encodeURIComponent(this.q.value);return false"><input class="in" name="q" placeholder="ค้นหา เช่น กระเป๋า หูฟัง" aria-label="ค้นหาสิ่งของ"><button class="btn light">ค้นหา</button></form><div class="two"><a class="btn sky" href="#/items">ค้นหาของของฉัน</a><a class="btn ghost" href="#/report">แจ้งของหาย</a></div></section><div class="ok">ตอนนี้มีสิ่งของรอเจ้าของมารับ <b>${w.length}</b> ชิ้น</div><div class="rowh"><h2>เพิ่งเพิ่มเข้าระบบ</h2><a href="#/items">ดูสิ่งของทั้งหมด</a></div>${w.length?`<div class="grid">${w.slice(0,4).map(card).join('')}</div>`:empty('ยังไม่มีสิ่งของในระบบ','#/report','แจ้งของหาย')}`}
+
+function items(){F={q:R.q.get('q')||''};return `<h1>สิ่งของที่รอเจ้าของ</h1><div class="row"><input class="in" value="${esc(F.q)}" placeholder="ค้นหาชื่อ สี สถานที่" oninput="F.q=this.value;list()" aria-label="ค้นหา"><button class="btn out" onclick="$('#fp').classList.toggle('hide')">ตัวกรอง</button></div><div id="fp" class="panel hide"><select class="in" onchange="F.cat=this.value;list()" aria-label="ประเภท">${opts(CATS,'ทุกประเภท')}</select><select class="in" onchange="F.color=this.value;list()" aria-label="สี">${opts(allCols(),'ทุกสี')}</select><input class="in" placeholder="สถานที่พบ" oninput="F.place=this.value;list()" aria-label="สถานที่พบ"><input type="date" class="in" onchange="F.date=this.value;list()" aria-label="พบตั้งแต่วันที่"><button class="btn out wide" style="grid-column:1/-1" onclick="F={q:F.q};$('#fp').querySelectorAll('select,input').forEach(e=>e.value='');list()">ล้างตัวกรอง</button></div><div id="list"></div>`}
+function list(){const q=(F.q||'').toLowerCase();const r=waiting().filter(i=>(!F.cat||i.cat===F.cat)&&(!F.color||i.color===F.color)&&(!F.place||i.place.toLowerCase().includes(F.place.toLowerCase()))&&(!F.date||i.date>=F.date)&&(!q||[i.name,i.desc,i.place,i.cat,i.color].join(' ').toLowerCase().includes(q)));$('#list').innerHTML=r.length?`<div class="grid" style="margin-top:12px">${r.map(card).join('')}</div>`:empty('ไม่พบสิ่งของที่ตรงกัน ลองลดตัวกรองหรือแจ้งของหายไว้','#/report','แจ้งของหาย')}
+
+function detail(id){const i=found().find(x=>x.id===id);if(!i)return empty('ไม่พบรายการนี้','#/items','กลับไปดูสิ่งของทั้งหมด');
+const rows=[['ประเภท',i.cat],['สี',i.color],['สถานที่พบ',i.place],['วันที่พบ',fmt(i.date)],['รายละเอียด',i.desc||'-']];
+return `<div class="narrow"><a href="#/items">← กลับ</a><div class="card">${ph(i,'4rem')}<div class="cb"><h1>${esc(i.name)}</h1>${i.status==='returned'?'<span class="tag">ส่งคืนแล้ว</span>':''}${rows.map(r=>`<p style="display:flex;gap:12px;margin-top:8px;font-size:1rem"><span style="width:90px;flex:none">${r[0]}</span><span style="color:var(--ink)">${esc(r[1])}</span></p>`).join('')}</div></div><div class="warn" style="background:var(--sky);color:var(--ink)">เป็นของคุณ? ติดต่อรับที่ฝ่ายประชาสัมพันธ์ พร้อมบอกลักษณะเฉพาะของสิ่งของ เจ้าหน้าที่จะตรวจสอบก่อนส่งคืน</div><a class="btn out wide" href="#/report">ยังไม่แน่ใจ? แจ้งของหายไว้</a></div>`}
+
+function report(){return `<form class="narrow" onsubmit="return sendReport(event)" novalidate><h1>แจ้งของหาย</h1>
+${fld('ชื่อสิ่งของ','name','<input class="in" name="name" placeholder="เช่น กระเป๋าสตางค์สีดำ">',1)}
+${fld('ประเภท','cat',`<select class="in" name="cat">${opts(CATS,'เลือกประเภท')}</select>`,1)}
+${colorFld('color')}
+${fld('สถานที่ที่หาย','place','<input class="in" name="place" placeholder="เช่น โรงอาหาร">',1)}
+${fld('วันที่หาย','date',`<input class="in" type="date" name="date" max="${today()}">`,1)}
+${fld('รายละเอียดเพิ่มเติม','desc','<textarea class="in" name="desc" placeholder="ลักษณะเฉพาะ ตำหนิ สติกเกอร์ ฯลฯ"></textarea>')}
+${imgFld()}
+<input name="hp" tabindex="-1" autocomplete="off" style="display:none" aria-hidden="true">
+${fld('กันสแปม: 3 + 4 = ?','ans','<input class="in" name="ans" inputmode="numeric">',1)}
+<button class="btn wide">ส่งแจ้งของหาย</button></form>`}
+async function sendReport(e){e.preventDefault();const f=e.target,v=n=>n==='color'?getColor(f):f[n].value.trim(),m={name:'กรุณากรอกชื่อสิ่งของ',cat:'กรุณาเลือกประเภท',color:'กรุณาเลือกสี',place:'กรุณากรอกสถานที่ที่หาย',date:'กรุณาเลือกวันที่หาย'};let bad=0;
+for(const n in m){$('#e-'+n).textContent=v(n)?'':m[n];if(!v(n))bad=1}
+$('#e-ans').textContent=v('ans')==='7'?'':'คำตอบไม่ถูกต้อง';if(v('ans')!=='7')bad=1;if(bad||f.hp.value)return false;
+const r={id:'LF-'+rand(6),secret:rand(8),name:v('name'),cat:v('cat'),color:v('color'),place:v('place'),date:v('date'),desc:v('desc'),img:f.img.value,status:'searching',createdAt:today()};
+const bt=f.querySelector('button.btn');bt.disabled=true;bt.textContent='กำลังส่ง...';
+try{await FB.setDoc(FB.doc(FB.db,'lost_reports',r.id+'-'+r.secret),{name:r.name,category:r.cat,color:r.color,place:r.place,date:r.date,description:r.desc,img:r.img,status:'searching',createdAt:r.createdAt})}catch(x){bt.disabled=false;bt.textContent='ส่งแจ้งของหาย';$('#e-ans').textContent='ส่งไม่สำเร็จ กรุณาลองใหม่ ('+(x.code||'error')+')';return false}
+const same=rankMatches(r,found());
+$('main').innerHTML=`<div class="narrow"><div class="done"><div style="font-size:2.4rem">✓</div><h1>แจ้งของหายเรียบร้อย</h1><p>รหัสรายการ</p><div class="code">${r.id}</div><p>รหัสลับ</p><div class="code">${r.secret}</div><p style="color:var(--red)">จดหรือคัดลอกไว้ใช้ติดตามสถานะ รหัสลับจะไม่แสดงอีก</p><button class="btn green" onclick="navigator.clipboard&&navigator.clipboard.writeText('รหัสรายการ: ${r.id}\\nรหัสลับ: ${r.secret}').then(()=>this.textContent='คัดลอกแล้ว')">คัดลอกรหัส</button></div><h2>รายการที่อาจตรงกับของคุณ</h2>${mlist(same)}<a class="btn wide" href="#/track">ไปหน้าติดตามสถานะ</a></div>`;window.scrollTo(0,0);return false}
+
+function track(){return `<div class="narrow"><h1>ติดตามสถานะ</h1><form onsubmit="return doTrack(event)" class="narrow" style="margin:0"><label class="f"><b>รหัสรายการ</b><input class="in" name="id" placeholder="LF-XXXXXX" required style="text-transform:uppercase"></label><label class="f"><b>รหัสลับ</b><input class="in" name="sec" required style="text-transform:uppercase"></label><small class="err" id="e-trk"></small><button class="btn wide">ตรวจสอบสถานะ</button></form><div id="trk"></div></div>`}
+async function doTrack(e){e.preventDefault();const f=e.target;$('#trk').innerHTML='';
+if(tries>=5){$('#e-trk').textContent='ลองผิดหลายครั้งเกินไป กรุณารีเฟรชหน้าแล้วลองใหม่ภายหลัง';return false}
+const sid=f.id.value.trim().toUpperCase().replace(/[^A-Z0-9-]/g,''),key=sid+'-'+f.sec.value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');let r=null;
+try{const s=await FB.getDoc(FB.doc(FB.db,'lost_reports',key));if(s.exists())r={...s.data(),id:sid}}catch{$('#e-trk').textContent='เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง';return false}
+if(!r){tries++;$('#e-trk').textContent='รหัสรายการหรือรหัสลับไม่ถูกต้อง';return false}
+$('#e-trk').textContent='';$('#trk').innerHTML=`<div class="box" style="margin-top:14px"><h2>${esc(r.name)}</h2><p style="color:var(--muted);margin:0 0 8px">แจ้งเมื่อ ${fmt(r.createdAt)} · ${esc(r.place)}</p>${stepper(r.status)}</div><h2 style="margin-top:16px">รายการที่อาจตรงกับของคุณ</h2>${mlist(rankMatches({...r,cat:r.category,desc:r.description},found()))}`;return false}
+
+function login(){return `<div class="narrow"><h1>เข้าสู่ระบบเจ้าหน้าที่</h1><button class="btn wide" onclick="doGoogle()">เข้าสู่ระบบด้วย Google</button><small class="err" id="e-lg" style="margin-top:8px"></small><p style="color:var(--muted);font-size:.9rem;margin:8px 0 0">ใช้อีเมล Google ของโรงเรียนที่ผู้ดูแลระบบเพิ่มสิทธิ์ไว้แล้ว</p><details style="margin-top:14px"><summary style="cursor:pointer;color:var(--muted)">ใช้อีเมลและรหัสผ่านแทน (สำรอง)</summary><form onsubmit="return doLogin(event)" class="narrow" style="margin-top:10px"><label class="f"><b>อีเมล</b><input class="in" type="email" name="em" required></label><label class="f"><b>รหัสผ่าน</b><input class="in" type="password" name="pw" required></label><button class="btn wide">เข้าสู่ระบบ</button></form></details></div>`}
+async function isAdmin(u){try{const e=(u.email||'').toLowerCase();if(u.emailVerified&&e&&(await FB.getDoc(FB.doc(FB.db,'admins',e))).exists())return true;return(await FB.getDoc(FB.doc(FB.db,'admins',u.uid))).exists()}catch{return false}}
+async function doGoogle(){const er=$('#e-lg');er.textContent='กำลังเปิดหน้าต่าง Google...';
+try{const p=new FB.Google();p.setCustomParameters({prompt:'select_account'});const c=await FB.signInPopup(FB.auth,p);
+if(!(await isAdmin(c.user))){const m=c.user.email;await FB.signOut(FB.auth);er.textContent='อีเมล '+m+' ยังไม่ได้รับสิทธิ์เจ้าหน้าที่ กรุณาแจ้งผู้ดูแลระบบให้เพิ่มอีเมลนี้';return}
+staffOn=true;await loadStaff();location.hash='#/staff';go()}
+catch(x){er.textContent=x.code==='auth/popup-closed-by-user'?'ปิดหน้าต่างก่อนเข้าสู่ระบบเสร็จ':x.code==='auth/popup-blocked'?'เบราว์เซอร์บล็อกหน้าต่าง Google กรุณาอนุญาตป๊อปอัปของเว็บนี้แล้วลองใหม่':'เข้าสู่ระบบไม่สำเร็จ ('+(x.code||'error')+')'}}
+async function doLogin(e){e.preventDefault();const f=e.target,er=$('#e-lg');er.textContent='กำลังเข้าสู่ระบบ...';
+try{const c=await FB.signIn(FB.auth,f.em.value.trim(),f.pw.value);const a=await FB.getDoc(FB.doc(FB.db,'admins',c.user.uid));
+if(!a.exists()){await FB.signOut(FB.auth);er.textContent='บัญชีนี้ไม่มีสิทธิ์เจ้าหน้าที่';return false}
+staffOn=true;await loadStaff();location.hash='#/staff';go()}catch(x){er.textContent=x.code==='auth/too-many-requests'?'ลองผิดหลายครั้ง กรุณารอสักครู่แล้วลองใหม่':'อีเมลหรือรหัสผ่านไม่ถูกต้อง'}return false}
+async function logout(){await FB.signOut(FB.auth);staffOn=false;LOST=[];location.hash='#/';go()}
+const norm=d=>{const x=d.data();return{...x,id:d.id,cat:x.category,desc:x.description}};
+async function loadFound(){FOUND=(await FB.getDocs(FB.collection(FB.db,'found_items'))).docs.map(norm)}
+async function loadStaff(){LOST=(await FB.getDocs(FB.collection(FB.db,'lost_reports'))).docs.map(d=>({...norm(d),docId:d.id,id:d.id.split('-').slice(0,2).join('-')})).sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)))}
+
+function staff(){const T=[['stats','ภาพรวม'],['found','ของที่พบ'],['lost','แจ้งของหาย']];
+return `<div class="rowh"><h1 style="margin:0">ระบบเจ้าหน้าที่</h1><button class="btn out sm" onclick="logout()">ออกจากระบบ</button></div><div class="tabs">${T.map(t=>`<button class="${S.tab===t[0]?'on':''}" onclick="S.tab='${t[0]}';go()">${t[1]}</button>`).join('')}</div>${S.tab==='stats'?stats():S.tab==='found'?foundMgr():lostMgr()}`}
+function stats(){const f=found(),l=lost(),c=[['ของที่พบทั้งหมด',f.length],['รอเจ้าของ',f.filter(i=>i.status==='waiting').length],['ส่งคืนแล้ว',f.filter(i=>i.status==='returned').length],['รายการแจ้งหาย',l.length],['อาจตรงกัน',l.filter(r=>r.status==='possible').length]];return `<div class="stats">${c.map(x=>`<div><small>${x[0]}</small><b>${x[1]}</b></div>`).join('')}</div>`}
+function foundMgr(){const f=found();return `<button class="btn" onclick="S.add=!S.add;go()">${S.add?'ปิดฟอร์ม':'+ เพิ่มของที่พบ'}</button>
+${S.add?`<form class="panel" style="grid-template-columns:1fr" onsubmit="return addFound(event)" novalidate>${fld('ชื่อสิ่งของ','an','<input class="in" name="name">',1)}${fld('ประเภท','ac',`<select class="in" name="cat">${opts(CATS,'เลือก')}</select>`,1)}${colorFld('aco')}${fld('สถานที่พบ','ap','<input class="in" name="place">',1)}${fld('วันที่พบ','ad',`<input class="in" type="date" name="date" max="${today()}">`,1)}${fld('รายละเอียด','x','<textarea class="in" name="desc"></textarea>')}${imgFld()}<small class="err" id="e-add"></small><button class="btn wide">บันทึก</button></form>`:''}
+${S.ret?`<form class="panel" style="grid-template-columns:1fr;border:2px solid var(--green)" onsubmit="return doReturn(event)"><h2>ยืนยันส่งคืน: ${esc(S.ret.name)}</h2>${fld('วิธีที่เจ้าของยืนยันความเป็นเจ้าของ','x','<input class="in" name="ver" required placeholder="เช่น บอกลักษณะเฉพาะที่ไม่ได้เผยแพร่ได้ถูกต้อง">',1)}${fld('ชื่อผู้รับ','x','<input class="in" name="rc" required>',1)}<button class="btn green wide">ยืนยันส่งคืน</button><button type="button" class="btn out wide" onclick="S.ret=null;go()">ยกเลิก</button></form>`:''}
+${f.length?f.map(i=>`<div class="li"><div><b>${esc(i.name)}</b><p>${esc(i.cat)} · สี${esc(i.color)} · ${esc(i.place)} · ${fmt(i.date)}</p></div>${i.status==='returned'?'<span class="tag">ส่งคืนแล้ว</span>':`<button class="btn green sm" onclick="S.ret=found().find(x=>x.id==='${i.id}');go()">ส่งคืน</button>`}</div>`).join(''):empty('ยังไม่มีรายการ กด + เพิ่มของที่พบ')}`}
+async function addFound(e){e.preventDefault();const f=e.target,v=n=>n==='color'?getColor(f):f[n].value.trim();if(!v('name')||!v('cat')||!v('color')||!v('place')||!v('date')){$('#e-add').textContent='กรุณากรอกช่องที่มี * ให้ครบ';return false}
+try{await FB.addDoc(FB.collection(FB.db,'found_items'),{name:v('name'),category:v('cat'),color:v('color'),place:v('place'),date:v('date'),description:v('desc'),img:f.img.value,status:'waiting',createdAt:today()});await loadFound();S.add=false;go()}catch(x){$('#e-add').textContent='บันทึกไม่สำเร็จ ('+(x.code||'error')+')'}return false}
+async function doReturn(e){e.preventDefault();const f=e.target,it=S.ret;try{await FB.addDoc(FB.collection(FB.db,'return_records'),{foundId:it.id,itemName:it.name,receiver:f.rc.value.trim(),verification:f.ver.value.trim(),date:today(),by:FB.auth.currentUser.uid});await FB.updateDoc(FB.doc(FB.db,'found_items',it.id),{status:'returned'});await loadFound();S.ret=null;go()}catch(x){alert('บันทึกไม่สำเร็จ ('+(x.code||'error')+')')}return false}
+function lostMgr(){const l=lost();return l.length?l.map(r=>{const ms=rankMatches(r,found()),open=S.m===r.docId;return `<div class="li" style="display:block"><b>${esc(r.name)}</b> <small style="color:var(--muted)">${r.id}</small><p>${esc(r.cat)} · สี${esc(r.color)} · ${esc(r.place)} · ${fmt(r.date)}</p>${r.img?`<img src="${r.img}" alt="" style="width:72px;height:72px;object-fit:cover;border-radius:10px;margin-top:6px">`:''}<select class="in" style="margin-top:8px" aria-label="สถานะ" onchange="setSt('${r.docId}',this.value)">${ST.map(s=>`<option value="${s[0]}" ${r.status===s[0]?'selected':''}>${s[1]}</option>`).join('')}</select><button class="btn out sm" style="margin-top:8px" onclick="S.m=${open?'null':`'${r.docId}'`};go()">🔍 ผลจับคู่ (${ms.length}${ms[0]?' · สูงสุด '+ms[0].score:''})</button>${open?(ms.length?ms.map(m=>`<div style="margin-top:8px">${mcard(m)}<button class="btn green sm" style="margin-top:6px" onclick="saveMatch('${r.docId}','${m.item.id}',${m.score})">บันทึกว่าอาจตรงกัน</button></div>`).join(''):'<p>ยังไม่พบรายการที่คล้ายกัน</p>'):''}</div>`}).join(''):empty('ยังไม่มีรายการแจ้งของหาย')}
+async function saveMatch(docId,foundId,score){try{await FB.addDoc(FB.collection(FB.db,'match_results'),{lostRef:docId.split('-').slice(0,2).join('-'),foundId,score,date:today(),by:FB.auth.currentUser.uid});const r=LOST.find(x=>x.docId===docId);if(r&&r.status==='searching')await setSt(docId,'possible');alert('บันทึกผลจับคู่แล้ว');go()}catch(x){alert('บันทึกไม่สำเร็จ ('+(x.code||'error')+')')}}
+async function setSt(id,s){try{await FB.updateDoc(FB.doc(FB.db,'lost_reports',id),{status:s});LOST=LOST.map(r=>r.docId===id?{...r,status:s}:r)}catch{alert('บันทึกสถานะไม่สำเร็จ')}}
+
+function go(){try{const[p,q]=(location.hash.slice(1)||'/').split('?');R={p,q:new URLSearchParams(q||'')};let h;
+if(p==='/')h=home();else if(p==='/items')h=items();else if(p.startsWith('/item/'))h=detail(p.slice(6));else if(p==='/report')h=report();else if(p==='/track')h=track();else if(p==='/staff/login')h=login();
+else if(p==='/staff'){if(!staffOn){location.hash='#/staff/login';return}h=staff()}else{location.hash='#/';return}
+$('#app').innerHTML=shell(h);if(p==='/items')list()}
+catch(err){$('#app').innerHTML=shell(`<div class="box" role="alert" style="text-align:center"><p><b>โหลดข้อมูลไม่สำเร็จ</b></p><button class="btn" onclick="go()">ลองใหม่</button></div>`)}}
+window.addEventListener('hashchange',()=>{window.scrollTo(0,0);go()});
+window.boot=async()=>{$('#app').innerHTML=shell('<div class="box" style="text-align:center">กำลังโหลดข้อมูล...</div>');
+try{await new Promise(res=>{let first=true;FB.onAuth(FB.auth,async u=>{let ok=false;if(u){try{ok=await isAdmin(u);if(ok)await loadStaff()}catch{}}staffOn=ok;if(first){first=false;res()}})});await loadFound();go()}
+catch(x){$('#app').innerHTML=shell(`<div class="box" role="alert" style="text-align:center"><p><b>เชื่อมต่อฐานข้อมูลไม่สำเร็จ</b></p><p>${esc(x.code||x.message||'')}</p><button class="btn" onclick="boot()">ลองใหม่</button></div>`)}};
+setTimeout(()=>{if(!window.FB)$('#app').innerHTML=shell('<div class="box" role="alert" style="text-align:center">โหลดระบบไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตแล้วรีเฟรชหน้า</div>')},10000);
+</script>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import{getAuth,signInWithEmailAndPassword as signIn,signOut,onAuthStateChanged as onAuth,GoogleAuthProvider,signInWithPopup}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import{getFirestore,doc,getDoc,getDocs,setDoc,addDoc,updateDoc,collection}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+const app=initializeApp({apiKey:"AIzaSyBt84pODtJ2myVRPFeCk6xn6kEQlRN6Wys",authDomain:"smart-lost-found-d9344.firebaseapp.com",projectId:"smart-lost-found-d9344",storageBucket:"smart-lost-found-d9344.firebasestorage.app",messagingSenderId:"246058002375",appId:"1:246058002375:web:66b3e42360b1b5b97f5be2"});
+window.FB={auth:getAuth(app),db:getFirestore(app),signIn,signOut,onAuth,signInPopup:signInWithPopup,Google:GoogleAuthProvider,doc,getDoc,getDocs,setDoc,addDoc,updateDoc,collection};
+window.boot();
+</script>
+</body>
+</html>
