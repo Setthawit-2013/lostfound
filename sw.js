@@ -1,6 +1,6 @@
 // Service worker: ใช้เครือข่ายก่อนเสมอ (อัปเดตเว็บแล้วเห็นของใหม่ทันที) ถ้าออฟไลน์ค่อยใช้ของที่เก็บไว้
-const V = 'slf-v1';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const V = 'slf-v2';
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(V).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });

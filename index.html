@@ -3,11 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Smart Lost &amp; Found</title>
+<title>Smart Lost&amp;Found</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1E3A8A">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Smart Lost&amp;Found">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -90,6 +93,21 @@ main.wrap:has(>.tabs)>*:not(.rowh):not(.tabs){grid-column:2}
 }
 @media(min-width:1280px){.wrap{max-width:1200px}body{font-size:17.5px}.il .grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}#bl{grid-template-columns:repeat(2,minmax(0,1fr))!important}.hero h1{font-size:2.5rem}}
 @media(min-width:1600px){.wrap{max-width:1420px}body{font-size:18px}.il .grid{grid-template-columns:repeat(5,minmax(0,1fr))!important}#bl{grid-template-columns:repeat(3,minmax(0,1fr))!important}.hero{padding:56px 64px}.hero h1{font-size:2.8rem}}
+
+/* ===== install guide popup (ลบได้หลังจบการทดลอง) ===== */
+.gd{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(2,6,23,.62);animation:gdf .18s ease}
+.gc{width:100%;max-width:470px;max-height:92vh;overflow:auto;background:var(--card);color:var(--ink);border-radius:22px;box-shadow:0 24px 60px rgba(0,0,0,.4)}
+.gh{display:flex;gap:12px;align-items:center;padding:18px 10px 6px 18px}.gh img{width:54px;height:54px;border-radius:13px;flex:none}.gh b{display:block;font-size:1.1rem;line-height:1.3}.gh small{color:var(--muted)}
+.gx{margin-left:auto;border:0;background:transparent;color:var(--muted);font-size:1.7rem;line-height:1;min-width:44px;min-height:44px;cursor:pointer}
+.gt{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--sky);margin:10px 18px;padding:4px;border-radius:12px}
+.gt button{min-height:46px;border:0;border-radius:9px;background:transparent;color:var(--navy);font:inherit;font-weight:700;cursor:pointer}.gt .on{background:var(--navy);color:#fff}
+.gb{padding:2px 18px 6px}.gb ol{list-style:none;margin:0;padding:0;counter-reset:s}
+.gb li{counter-increment:s;display:flex;gap:12px;margin:14px 0}
+.gb li::before{content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem}
+.gb li div{flex:1;min-width:0}.gb li small{display:block;color:var(--muted);margin-top:2px}
+.gn{margin:10px 0;padding:12px;border-radius:12px;background:var(--abg);color:var(--aink);font-size:.9rem}
+.gf{display:flex;gap:8px;padding:8px 18px 18px;flex-wrap:wrap}.gf .btn{flex:1;min-width:140px}
+@keyframes gdf{from{opacity:0}to{opacity:1}}
 </style>
 </head>
 <body>
@@ -176,7 +194,7 @@ const card=i=>`<a class="card" href="#/item/${i.id}">${ph(i)}<div class="cb"><sp
 const stepper=s0=>{const s=stN(s0),c=ST.findIndex(x=>x[0]===s);return ST.map((x,i)=>{const d=i<c||s==='returned';return `<div class="step ${d?'d':i===c?'c':''}"><b>${d?'✓':i+1}</b>${x[1]}</div>`}).join('')};
 const TABS=[['#/','หน้าแรก','🏠'],['#/items','ของที่พบ','📦'],['#/report','แจ้งของหาย','✍️'],['#/track','ติดตาม','🔎']];
 function shell(c){const h=location.hash.split('?')[0]||'#/';const on=t=>h===t||(t==='#/items'&&h.startsWith('#/item'))?'on':'';
-return `<header><div class="wrap"><a href="#/" class="logo">Smart Lost &amp; Found</a><nav class="top">${TABS.map(t=>`<a href="${t[0]}" class="${on(t[0])}">${t[1]}</a>`).join('')}</nav><a href="#/staff" class="staffbtn">เจ้าหน้าที่</a></div></header><main class="wrap">${c}</main><nav class="bottom">${TABS.map(t=>`<a href="${t[0]}" class="${on(t[0])}"><span aria-hidden="true">${t[2]}</span>${t[1]}</a>`).join('')}</nav>`}
+return `<header><div class="wrap"><a href="#/" class="logo">Smart Lost&amp;Found</a><nav class="top">${TABS.map(t=>`<a href="${t[0]}" class="${on(t[0])}">${t[1]}</a>`).join('')}</nav><a href="#/staff" class="staffbtn">เจ้าหน้าที่</a></div></header><main class="wrap">${c}</main><nav class="bottom">${TABS.map(t=>`<a href="${t[0]}" class="${on(t[0])}"><span aria-hidden="true">${t[2]}</span>${t[1]}</a>`).join('')}</nav>`}
 
 function home(){const w=waiting();return `<section class="hero"><div class="hero-main"><h1>ของหายที่ฝ่ายประชาสัมพันธ์ ตรวจสอบได้จากมือถือ</h1><p>ไม่ต้องสมัครสมาชิก ไม่ต้องเดินไปถามก่อน</p><form class="row" onsubmit="location.hash='#/items?q='+encodeURIComponent(this.q.value);return false"><input class="in" name="q" placeholder="ค้นหา เช่น กระเป๋า หูฟัง" aria-label="ค้นหาสิ่งของ"><button class="btn light">ค้นหา</button></form><div class="two"><a class="btn sky" href="#/items">ค้นหาของของฉัน</a><a class="btn ghost" href="#/report">แจ้งของหาย</a></div></div><div class="hero-side"><div class="big">${w.length}</div><div>ชิ้น กำลังรอเจ้าของมารับที่ฝ่ายประชาสัมพันธ์</div><ol><li>ค้นหาหรือดูของที่พบทั้งหมด</li><li>ไม่พบ? แจ้งของหาย แล้วรับรหัสรายการกับรหัสลับ</li><li>ติดตามสถานะได้ทุกเมื่อ ไม่ต้องเดินไปถามก่อน</li></ol></div></section>${instBox()}<div class="ok hcount">ตอนนี้มีสิ่งของรอเจ้าของมารับ <b>${w.length}</b> ชิ้น</div><div class="rowh"><h2>เพิ่งเพิ่มเข้าระบบ</h2><a href="#/items">ดูสิ่งของทั้งหมด</a></div>${w.length?`<div class="grid hm">${w.slice(0,8).map(card).join('')}</div>`:empty('ยังไม่มีสิ่งของในระบบ','#/report','แจ้งของหาย')}`}
 
@@ -317,16 +335,34 @@ async function setSt(id,s){try{await FB.updateDoc(FB.doc(FB.db,'lost_reports',id
 function go(){try{const[p,q]=(location.hash.slice(1)||'/').split('?');R={p,q:new URLSearchParams(q||'')};let h;
 if(p==='/')h=home();else if(p==='/items')h=items();else if(p.startsWith('/item/'))h=detail(p.slice(6));else if(p==='/report')h=report();else if(p==='/track')h=track();else if(p==='/staff/login')h=login();
 else if(p==='/staff'){if(!staffOn){location.hash='#/staff/login';return}h=staff()}else{location.hash='#/';return}
-$('#app').innerHTML=shell(h);if(p==='/items')list();if(p.startsWith('/item/'))loadFull(p.slice(6))}
+$('#app').innerHTML=shell(h);if(p==='/items')list();if(p.startsWith('/item/'))loadFull(p.slice(6));if(p==='/')maybeGuide()}
 catch(err){$('#app').innerHTML=shell(`<div class="box" role="alert" style="text-align:center"><p><b>โหลดข้อมูลไม่สำเร็จ</b></p><button class="btn" onclick="go()">ลองใหม่</button></div>`)}}
 window.addEventListener('hashchange',()=>{window.scrollTo(0,0);go()});
-let DEF=null;
+let DEF=null,GTAB='android';
+// ===== คู่มือติดตั้งแอป (แสดงถึงวันที่ GUIDE_END แล้วหยุดเอง; ลบส่วนนี้ทั้งหมดได้หลังจบการทดลอง) =====
+const GUIDE_END='2027-01-31';
 const isApp=()=>(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
-const instBox=()=>{if(isApp())return '';if(/iphone|ipad|ipod/i.test(navigator.userAgent))return '<div class="ok" style="background:var(--sky);color:var(--ink)">ติดตั้งเป็นแอป: แตะปุ่มแชร์ใน Safari แล้วเลือก "เพิ่มไปยังหน้าจอโฮม"</div>';
-return `<div id="inst" style="display:${DEF?'block':'none'};margin-bottom:12px"><button class="btn out wide" onclick="instApp()">ติดตั้งเป็นแอปบนเครื่องนี้</button></div>`};
-async function instApp(){if(!DEF)return;DEF.prompt();try{await DEF.userChoice}catch{}DEF=null;const b=document.getElementById('inst');if(b)b.style.display='none'}
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEF=e;const b=document.getElementById('inst');if(b)b.style.display='block'});
-window.addEventListener('appinstalled',()=>{DEF=null;const b=document.getElementById('inst');if(b)b.style.display='none'});
+const guideOn=()=>today()<=GUIDE_END&&!isApp();
+const GUIDE={
+android:{steps:[['เปิดเว็บด้วยแอป Chrome','ต้องเป็น Chrome เท่านั้น ถ้าเปิดมาจาก LINE, Facebook หรือแอปอื่น ให้กดจุดสามจุด (⋮) แล้วเลือก "เปิดใน Chrome"'],['กดปุ่มจุดสามจุด (⋮)','อยู่มุมขวาบนของหน้าจอ Chrome'],['เลือก "ติดตั้งแอป"','บางเครื่องเขียนว่า "เพิ่มลงในหน้าจอหลัก" หรือ "Add to Home screen" (ถ้ามีทั้งสองอัน ให้เลือก "ติดตั้งแอป")'],['กด "ติดตั้ง" ในกล่องที่ขึ้นมา','รอสักครู่ให้ระบบติดตั้งให้เสร็จ'],['เปิดแอปจากหน้าจอหลัก','จะมีไอคอน Smart Lost&Found อยู่บนหน้าจอหรือในลิ้นชักแอป กดเปิดได้เหมือนแอปทั่วไป']],
+ note:'ถ้าไม่เห็นเมนูติดตั้ง: อัปเดต Chrome ใน Google Play ก่อน หรือใช้ Samsung Internet โดยกดปุ่มเมนู (สามขีด) > "เพิ่มหน้าไปยัง" > "หน้าจอหลัก"'},
+ios:{steps:[['เปิดเว็บด้วยแอป Safari','บน iPhone ใช้ Safari จะง่ายที่สุด ถ้าเปิดมาจาก LINE หรือแอปอื่น ให้คัดลอกลิงก์ไปวางใน Safari'],['แตะปุ่ม "แชร์"','ไอคอนสี่เหลี่ยมมีลูกศรชี้ขึ้น อยู่แถบด้านล่าง (iPhone) หรือด้านบน (iPad)'],['เลื่อนลง แล้วแตะ "เพิ่มไปยังหน้าจอโฮม"','ถ้าไม่เห็น ให้เลื่อนรายการในเมนูแชร์ลงให้สุด'],['ตรวจชื่อ แล้วแตะ "เพิ่ม"','ชื่อที่ขึ้นคือ Smart Lost&Found ปุ่ม "เพิ่ม" อยู่มุมขวาบน'],['เปิดแอปจากหน้าจอโฮม','แตะไอคอน Smart Lost&Found เพื่อเปิดแบบเต็มจอเหมือนแอปทั่วไป']],
+ note:'iPhone ไม่มีปุ่มติดตั้งอัตโนมัติ ต้องทำตามขั้นตอนข้างต้นด้วยตนเอง'}};
+function closeGuide(){const e=document.getElementById('gd');if(e)e.remove();document.removeEventListener('keydown',gKey)}
+function gKey(e){if(e.key==='Escape')closeGuide()}
+function gTab(k){GTAB=k;gRender()}
+function gOff(){try{localStorage.setItem('slf_gd_off','1')}catch{}closeGuide()}
+async function instApp(){if(!DEF)return;closeGuide();DEF.prompt();try{await DEF.userChoice}catch{}DEF=null}
+function gRender(){const e=document.getElementById('gd');if(!e)return;const g=GUIDE[GTAB];
+e.innerHTML=`<div class="gc" role="dialog" aria-modal="true" aria-label="วิธีติดตั้งแอป"><div class="gh"><img src="icon-192.png" alt=""><div><b>ติดตั้งแอป Smart Lost&amp;Found</b><small>เปิดใช้ง่ายขึ้น ไม่ต้องพิมพ์ลิงก์ทุกครั้ง</small></div><button class="gx" onclick="closeGuide()" aria-label="ปิด">&times;</button></div>
+<div class="gt"><button class="${GTAB==='android'?'on':''}" onclick="gTab('android')">Android</button><button class="${GTAB==='ios'?'on':''}" onclick="gTab('ios')">iOS</button></div>
+<div class="gb"><ol>${g.steps.map(s=>`<li><div><b>${s[0]}</b><small>${s[1]}</small></div></li>`).join('')}</ol>${GTAB==='android'&&DEF?'<button class="btn wide" onclick="instApp()">ติดตั้งแอปตอนนี้เลย</button>':''}<div class="gn">${g.note}</div></div>
+<div class="gf"><button class="btn out" onclick="gOff()">ไม่ต้องแสดงอีก</button><button class="btn" onclick="closeGuide()">ปิด</button></div></div>`}
+function openGuide(tab){if(!guideOn())return;closeGuide();GTAB=tab||(/iphone|ipad|ipod/i.test(navigator.userAgent)?'ios':'android');const e=document.createElement('div');e.id='gd';e.className='gd';e.onclick=ev=>{if(ev.target===e)closeGuide()};document.body.appendChild(e);document.addEventListener('keydown',gKey);gRender()}
+function maybeGuide(){try{if(!guideOn()||localStorage.getItem('slf_gd_off')==='1'||localStorage.getItem('slf_gd_day')===today())return;localStorage.setItem('slf_gd_day',today());openGuide()}catch{}}
+const instBox=()=>guideOn()?'<div style="margin-bottom:12px"><button class="btn out wide" onclick="openGuide()">วิธีติดตั้งแอปบนมือถือ (Android / iOS)</button></div>':'';
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEF=e;gRender()});
+window.addEventListener('appinstalled',()=>{DEF=null;closeGuide()});
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 window.boot=async()=>{$('#app').innerHTML=shell('<div class="box" style="text-align:center">กำลังโหลดข้อมูล...</div>');
 try{await new Promise(res=>{let first=true;FB.onAuth(FB.auth,async u=>{let ok=false;if(u){try{ok=await isAdmin(u);if(ok)await loadStaff()}catch{}}staffOn=ok;if(first){first=false;res()}})});await loadFound();go()}
