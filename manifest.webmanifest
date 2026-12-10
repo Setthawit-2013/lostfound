@@ -1,6 +1,6 @@
 {
-  "name": "Smart Lost&Found",
-  "short_name": "Smart Lost&Found",
+  "name": "Smart Lost & Found",
+  "short_name": "Lost & Found",
   "description": "ตรวจสอบของหายและแจ้งของหายในโรงเรียน",
   "lang": "th",
   "start_url": "./",
